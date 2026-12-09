@@ -91,6 +91,44 @@ h3{font-size:14px;color:var(--mute);margin:18px 2px 8px;text-transform:uppercase
 .gp img{width:100%;height:100%;object-fit:cover;display:block}
 .gx{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .gadd{flex:none;width:84px;height:84px;border-radius:14px;border:2px dashed var(--line);background:none;color:var(--acc);font-weight:600;cursor:pointer}
+:root{--h:172}
+.row{border-left:5px solid hsl(var(--h) 65% 50%)}
+.thumb,.itile .tph{background:hsl(var(--h) 75% 91%);color:hsl(var(--h) 55% 32%)}
+.hero{color:#fff;border-radius:22px;padding:16px;margin:0 0 6px;background:linear-gradient(135deg,hsl(var(--h) 65% 38%),hsl(calc(var(--h) + 35) 72% 48%));box-shadow:var(--shadow)}
+.hero h2{margin:0 0 12px;font-size:21px;letter-spacing:-.01em}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hs div{background:rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;min-width:0}
+.hs small{opacity:.9;font-size:12px}
+.hs b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.sec h3{margin:0}
+.seg{display:flex;background:var(--line);border-radius:11px;padding:2px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:9px;cursor:pointer;color:var(--mute);font-size:14px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.fgrid,.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ftile{position:relative;border-radius:20px;padding:14px;min-height:116px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;background:hsl(var(--h) 78% 90%);color:hsl(var(--h) 65% 20%)}
+.ftile .fe{font-size:32px;line-height:1.1;margin-bottom:6px}
+.ftile .rt{white-space:normal}
+.ftile .rs{color:inherit;opacity:.75}
+.ftile .ibtn{position:absolute;top:6px;right:4px;color:inherit}
+.itile{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.itile .tph{aspect-ratio:1/1;display:grid;place-items:center}
+.itile .tph img{width:100%;height:100%;object-fit:cover;display:block}
+.itile .tph svg{width:42px;height:42px}
+.itile .tb{padding:10px;display:flex;flex-direction:column;gap:5px;border-top:4px solid hsl(var(--h) 65% 50%)}
+.itile .qty{justify-content:space-between}
+.stat.c{background:hsl(var(--h) 78% 90%);border:0;color:hsl(var(--h) 65% 20%)}
+.stat.c small{color:inherit;opacity:.75}
+.bar i{background:hsl(var(--h) 65% 50%)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.swb{width:36px;height:36px;border-radius:99px;border:3px solid transparent;cursor:pointer}
+.swb.on{border-color:var(--ink)}
+.em{display:flex;flex-wrap:wrap;gap:6px}
+.emb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;cursor:pointer}
+.emb.on{border-color:var(--acc);background:var(--acc2)}
+.fab{background:linear-gradient(135deg,var(--acc),hsl(205 75% 50%))}
+nav button.on svg{background:var(--acc2);border-radius:99px;width:52px;height:28px;padding:3px 14px}
+@media (prefers-color-scheme:dark){.thumb,.itile .tph{background:hsl(var(--h) 42% 22%);color:hsl(var(--h) 75% 78%)}.ftile,.stat.c{background:hsl(var(--h) 42% 22%);color:hsl(var(--h) 85% 88%)}}
 </style>
 
 <header><h1 id="title">Mein Inventar</h1><span id="status" class="chip">Lädt …</span></header>
@@ -128,6 +166,12 @@ const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)
 const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'de',{sensitivity:'base'});
 const safePhoto=p=>typeof p==='string'&&p.startsWith('data:image/')?p:'';
 const MAXP=4;
+const HUES=[172,210,265,330,12,38,95,195];
+const EMOJIS=['📁','🏠','🛋️','🍳','🛏️','🛁','🧰','🔧','🚗','🚲','👕','👟','📚','💻','🎮','🌱','🎨','⚽','🧸','📦'];
+const hashId=id=>[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
+const hueOf=f=>f?HUES[(Number.isInteger(f.color)?f.color:hashId(f.id))%HUES.length]:172;
+function getLayout(){if(!S.layout){try{S.layout=localStorage.getItem('inv-layout')==='grid'?'grid':'list'}catch(e){S.layout='list'}}return S.layout}
+function setLayout(v){S.layout=v;try{localStorage.setItem('inv-layout',v)}catch(e){}render()}
 const photosOf=d=>Array.isArray(d.photos)?d.photos.map(safePhoto).filter(Boolean).slice(0,MAXP):(safePhoto(d.photo)?[safePhoto(d.photo)]:[]);
 const val=it=>(Number(it.qty)||0)*(Number(it.price)||0);
 
@@ -269,10 +313,18 @@ function editItem(item,folder){
 /* ---------- Editor: Ordner ---------- */
 function editFolder(folder,parent){
  const {folders,idx}=index();
- const f=folder?{...folder}:{id:uid('f'),type:'folder',name:'',parent:parent||'',createdAt:Date.now()};
+ const f=folder?{...folder}:{id:uid('f'),type:'folder',name:'',parent:parent||'',color:folders.size%HUES.length,emoji:'📁',createdAt:Date.now()};
+ if(!Number.isInteger(f.color))f.color=hashId(f.id)%HUES.length;
+ if(!f.emoji)f.emoji='📁';
  const skip=folder?new Set(descendants(folder.id,idx).folders):null;
  const name=h('input',{value:f.name,placeholder:'z. B. Keller, Küche, Büro',autocomplete:'off'});
  const sel=h('select',{},folderOptions(folders,idx,skip).map(o=>h('option',{value:o.id,selected:o.id===(f.parent||'')},o.label)));
+ const sw=h('div',{class:'sw'}),em=h('div',{class:'em'});
+ const paint=()=>{
+  sw.replaceChildren(...HUES.map((hu,i)=>h('button',{class:'swb'+(f.color===i?' on':''),style:'background:hsl('+hu+' 65% 50%)','aria-label':'Farbe '+(i+1),onclick:()=>{f.color=i;paint()}})));
+  em.replaceChildren(...EMOJIS.map(e=>h('button',{class:'emb'+(f.emoji===e?' on':''),onclick:()=>{f.emoji=e;paint()}},e)));
+ };
+ paint();
  let close;
  const foot=[h('button',{class:'btn pri',onclick:()=>{const n=name.value.trim();if(!n){toast('Bitte einen Namen eingeben');return}f.name=n;f.parent=sel.value;put(f);close()}},folder?'Speichern':'Anlegen')];
  if(folder)foot.push(h('button',{class:'btn dan',onclick:async()=>{
@@ -281,49 +333,73 @@ function editFolder(folder,parent){
    if(S.folder&&d.folders.includes(S.folder))S.folder=folder.parent||'';
    del([...d.folders,...d.items]);close();toast('Ordner gelöscht')}
  }},'Löschen'));
- close=sheet(folder?'Ordner bearbeiten':'Neuer Ordner',[h('label',{class:'f'},'Name',name),h('label',{class:'f'},'Liegt in',sel)],foot);
+ close=sheet(folder?'Ordner bearbeiten':'Neuer Ordner',[h('label',{class:'f'},'Name',name),h('div',{class:'f',style:'font-size:13px;color:var(--mute)'},'Farbe',sw),h('div',{class:'f',style:'font-size:13px;color:var(--mute)'},'Symbol',em),h('label',{class:'f'},'Liegt in',sel)],foot);
  if(!folder)setTimeout(()=>name.focus(),50);
 }
 
 /* ---------- Ansichten ---------- */
-function itemRow(it,folders,showPath){
- const ph=photosOf(it),p=ph[0];
- return h('div',{class:'row',onclick:()=>editItem(it)},
+function itemRow(it,folders,showPath,grid){
+ const p=photosOf(it)[0],hue=hueOf(folders.get(it.folder));
+ const badge=lowStock(it)?h('span',{class:'badge'},'Niedrig'):null;
+ const stepper=h('div',{class:'qty',onclick:e=>e.stopPropagation()},
+  h('button',{'aria-label':'Weniger',onclick:()=>setQty(it,(Number(it.qty)||0)-1)},'−'),
+  h('b',{class:lowStock(it)?'low':''},num.format(it.qty||0)),
+  h('button',{'aria-label':'Mehr',onclick:()=>setQty(it,(Number(it.qty)||0)+1)},'+'));
+ if(grid)return h('div',{class:'itile',style:'--h:'+hue,onclick:()=>editItem(it)},
+  h('div',{class:'tph'},p?h('img',{src:p,alt:'',loading:'lazy'}):ico('box')),
+  h('div',{class:'tb'},h('div',{class:'rt'},it.name,badge),h('div',{class:'rs'},it.price?eur.format(val(it)):'ohne Preis'),stepper));
+ return h('div',{class:'row',style:'--h:'+hue,onclick:()=>editItem(it)},
   h('div',{class:'thumb'},p?h('img',{src:p,alt:'',loading:'lazy'}):ico('box')),
   h('div',{class:'rb'},
-   h('div',{class:'rt'},it.name,lowStock(it)?h('span',{class:'badge'},'Niedrig'):null),
+   h('div',{class:'rt'},it.name,badge),
    h('div',{class:'rs'},[showPath?pathName(it.folder,folders)+' · ':'',it.price?eur.format(it.price)+' je · Summe '+eur.format(val(it)):'ohne Preis'].join('')),
    it.tags&&it.tags.length?h('div',{class:'tags'},it.tags.slice(0,4).map(t=>h('span',{class:'tag'},t))):null),
-  h('div',{class:'qty',onclick:e=>e.stopPropagation()},
-   h('button',{'aria-label':'Weniger',onclick:()=>setQty(it,(Number(it.qty)||0)-1)},'−'),
-   h('b',{class:lowStock(it)?'low':''},num.format(it.qty||0)),
-   h('button',{'aria-label':'Mehr',onclick:()=>setQty(it,(Number(it.qty)||0)+1)},'+')));
+  stepper);
 }
 function viewInv(app){
  const {folders,idx,agg}=index();
  const path=pathOf(S.folder,folders);
+ const cur=folders.get(S.folder);
  app.append(h('div',{class:'crumbs'},
   path.length?h('button',{onclick:()=>{S.folder='';render()}},'Alle Artikel'):h('span',{class:'cur'},'Alle Artikel'),
   path.map((f,i)=>[h('span',{},'›'),i===path.length-1?h('span',{class:'cur'},f.name):h('button',{onclick:()=>{S.folder=f.id;render()}},f.name)])));
  const n=idx.get(S.folder)||{folders:[],items:[]};
  const a=agg(S.folder);
- app.append(h('p',{class:'sum'},a.items+' Artikel · '+num.format(a.qty)+' Stück · Wert '+eur.format(a.value)));
+ app.append(h('div',{class:'hero',style:'--h:'+(cur?hueOf(cur):172)},
+  h('h2',{},cur?(cur.emoji||'📁')+' '+cur.name:'🏠 Alle Artikel'),
+  h('div',{class:'hs'},
+   h('div',{},h('small',{},'Artikel'),h('b',{},a.items)),
+   h('div',{},h('small',{},'Stück'),h('b',{},num.format(a.qty))),
+   h('div',{},h('small',{},'Wert'),h('b',{},eur.format(a.value))))));
  if(!n.folders.length&&!n.items.length){
   app.append(h('div',{class:'empty'},h('span',{icon:'box',style:'display:contents'}),
    h('h2',{},S.folder?'Dieser Ordner ist leer':'Noch nichts erfasst'),
    h('p',{},'Tippe auf + und lege Ordner (z. B. Räume) und Artikel mit Foto, Menge und Wert an.')));
   return;
  }
- const list=h('div',{class:'list'});
- for(const f of [...n.folders].sort(byName)){
-  const g=agg(f.id);
-  list.append(h('div',{class:'row',onclick:()=>{S.folder=f.id;render()}},
-   h('div',{class:'thumb'},ico('folder')),
-   h('div',{class:'rb'},h('div',{class:'rt'},f.name),h('div',{class:'rs'},g.items+' Artikel · '+eur.format(g.value))),
-   h('button',{class:'ibtn','aria-label':'Ordner-Optionen',icon:'dots',onclick:e=>{e.stopPropagation();editFolder(f)}})));
+ if(n.folders.length){
+  app.append(h('div',{class:'sec'},h('h3',{},'Ordner')));
+  const g=h('div',{class:'fgrid'});
+  for(const f of [...n.folders].sort(byName)){
+   const t=agg(f.id);
+   g.append(h('div',{class:'ftile',style:'--h:'+hueOf(f),onclick:()=>{S.folder=f.id;render()}},
+    h('button',{class:'ibtn','aria-label':'Ordner-Optionen',icon:'dots',onclick:e=>{e.stopPropagation();editFolder(f)}}),
+    h('div',{class:'fe'},f.emoji||'📁'),
+    h('div',{class:'rt'},f.name),
+    h('div',{class:'rs'},t.items+' Artikel · '+eur.format(t.value))));
+  }
+  app.append(g);
  }
- for(const it of [...n.items].sort(byName))list.append(itemRow(it,folders,false));
- app.append(list);
+ if(n.items.length){
+  const lay=getLayout();
+  app.append(h('div',{class:'sec'},h('h3',{},'Artikel'),
+   h('div',{class:'seg'},
+    h('button',{class:lay==='grid'?'on':'','aria-label':'Kacheln',onclick:()=>setLayout('grid')},'▦'),
+    h('button',{class:lay==='list'?'on':'','aria-label':'Liste',onclick:()=>setLayout('list')},'☰'))));
+  const l=h('div',{class:lay==='grid'?'igrid':'list'});
+  for(const it of [...n.items].sort(byName))l.append(itemRow(it,folders,false,lay==='grid'));
+  app.append(l);
+ }
 }
 function viewSearch(app){
  const {folders}=index();
@@ -385,10 +461,10 @@ function viewOverview(app){
  const total=agg('');
  const low=items.filter(lowStock).sort(byName);
  app.append(h('div',{class:'stats'},
-  h('div',{class:'stat'},h('small',{},'Artikel'),h('b',{},items.length)),
-  h('div',{class:'stat'},h('small',{},'Stückzahl gesamt'),h('b',{},num.format(items.reduce((s,i)=>s+(Number(i.qty)||0),0)))),
-  h('div',{class:'stat'},h('small',{},'Gesamtwert'),h('b',{},eur.format(items.reduce((s,i)=>s+val(i),0)))),
-  h('div',{class:'stat'},h('small',{},'Ordner'),h('b',{},folders.size))));
+  h('div',{class:'stat c',style:'--h:172'},h('small',{},'Artikel'),h('b',{},items.length)),
+  h('div',{class:'stat c',style:'--h:210'},h('small',{},'Stückzahl gesamt'),h('b',{},num.format(items.reduce((s,i)=>s+(Number(i.qty)||0),0)))),
+  h('div',{class:'stat c',style:'--h:38'},h('small',{},'Gesamtwert'),h('b',{},eur.format(items.reduce((s,i)=>s+val(i),0)))),
+  h('div',{class:'stat c',style:'--h:330'},h('small',{},'Ordner'),h('b',{},folders.size))));
  app.append(h('h3',{},'Niedriger Bestand ('+low.length+')'));
  if(low.length){const l=h('div',{class:'list'});low.forEach(i=>l.append(itemRow(i,folders,true)));app.append(l)}
  else app.append(h('p',{class:'note'},'Alles im grünen Bereich. Lege bei einem Artikel „Warnung ab“ fest, um hier erinnert zu werden.'));
@@ -397,8 +473,8 @@ function viewOverview(app){
   app.append(h('h3',{},'Wert nach Ordner'));
   const mx=Math.max(...top.map(t=>t.a.value),1);
   const l=h('div',{class:'list'});
-  for(const t of top)l.append(h('div',{class:'row',onclick:()=>{S.folder=t.f.id;S.view='inv';render()}},
-   h('div',{class:'rb'},h('div',{style:'display:flex;justify-content:space-between;gap:8px'},h('span',{class:'rt'},t.f.name),h('span',{class:'rs'},eur.format(t.a.value))),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(t.a.value/mx*100)+'%'})),h('div',{class:'rs',style:'margin-top:4px'},t.a.items+' Artikel'))));
+  for(const t of top)l.append(h('div',{class:'row',style:'--h:'+hueOf(t.f),onclick:()=>{S.folder=t.f.id;S.view='inv';render()}},
+   h('div',{class:'rb'},h('div',{style:'display:flex;justify-content:space-between;gap:8px'},h('span',{class:'rt'},(t.f.emoji||'📁')+' '+t.f.name),h('span',{class:'rs'},eur.format(t.a.value))),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(t.a.value/mx*100)+'%'})),h('div',{class:'rs',style:'margin-top:4px'},t.a.items+' Artikel'))));
   app.append(l);
  }
  const imp=h('input',{type:'file',accept:'.json,application/json',style:'display:none',onchange:e=>{if(e.target.files[0])importJson(e.target.files[0]);e.target.value=''}});
